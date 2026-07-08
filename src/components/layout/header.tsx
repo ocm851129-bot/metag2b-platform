@@ -1,0 +1,182 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { Search, Bell, Menu, X, ChevronDown, Building2, LogIn, Settings } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+const navItems = [
+  {
+    label: "입찰공고",
+    href: "/search/bid",
+    children: [
+      { label: "스마트 검색", href: "/search/bid" },
+      { label: "공사", href: "/search/bid?type=CONSTRUCTION" },
+      { label: "용역", href: "/search/bid?type=SERVICE" },
+      { label: "물품", href: "/search/bid?type=GOODS" },
+      { label: "외자", href: "/search/bid?type=FOREIGN" },
+      { label: "연구개발", href: "/search/bid?type=RESEARCH" },
+    ],
+  },
+  {
+    label: "낙찰결과",
+    href: "/search/result",
+    children: [
+      { label: "낙찰결과 검색", href: "/search/result" },
+    ],
+  },
+  {
+    label: "발주계획",
+    href: "/search/plan",
+    children: [
+      { label: "발주계획 검색", href: "/search/plan" },
+    ],
+  },
+  {
+    label: "사전규격",
+    href: "/search/pre-spec",
+    children: [
+      { label: "사전규격 검색", href: "/search/pre-spec" },
+    ],
+  },
+  {
+    label: "기업정보",
+    href: "/search/company",
+    children: [
+      { label: "기업검색", href: "/search/company" },
+    ],
+  },
+  {
+    label: "고객센터",
+    href: "/customer",
+    children: [
+      { label: "공지사항", href: "/customer/notice" },
+      { label: "FAQ", href: "/customer/faq" },
+    ],
+  },
+];
+
+export function Header() {
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white shadow-sm">
+      <div className="mx-auto max-w-7xl px-4">
+        <div className="flex h-16 items-center justify-between">
+          {/* Logo */}
+          <Link href="/" className="flex items-center gap-2">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600">
+              <Building2 className="h-5 w-5 text-white" />
+            </div>
+            <span className="text-xl font-bold text-blue-600">MetaG2B</span>
+          </Link>
+
+          {/* Desktop Nav */}
+          <nav className="hidden lg:flex items-center gap-1">
+            {navItems.map((item) => (
+              <div
+                key={item.href}
+                className="relative group"
+                onMouseEnter={() => setActiveDropdown(item.href)}
+                onMouseLeave={() => setActiveDropdown(null)}
+              >
+                <Link
+                  href={item.href}
+                  className={cn(
+                    "flex items-center gap-1 px-3 py-2 text-sm font-medium rounded-md transition-colors",
+                    pathname.startsWith(item.href)
+                      ? "text-blue-600 bg-blue-50"
+                      : "text-gray-700 hover:text-blue-600 hover:bg-gray-50"
+                  )}
+                >
+                  {item.label}
+                  {item.children.length > 1 && <ChevronDown className="h-3 w-3" />}
+                </Link>
+                {item.children.length > 1 && activeDropdown === item.href && (
+                  <div className="absolute left-0 top-full mt-1 w-40 rounded-lg border border-gray-200 bg-white shadow-lg py-1">
+                    {item.children.map((child) => (
+                      <Link
+                        key={child.href}
+                        href={child.href}
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600"
+                      >
+                        {child.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </nav>
+
+          {/* Right Actions */}
+          <div className="flex items-center gap-2">
+            <Link href="/search/bid">
+              <Button variant="ghost" size="icon">
+                <Search className="h-5 w-5" />
+              </Button>
+            </Link>
+            <Link href="/my/alerts">
+              <Button variant="ghost" size="icon">
+                <Bell className="h-5 w-5" />
+              </Button>
+            </Link>
+            <Link href="/login" className="hidden sm:block">
+              <Button variant="outline" size="sm" className="gap-1">
+                <LogIn className="h-4 w-4" />
+                로그인
+              </Button>
+            </Link>
+            <Link href="/register" className="hidden sm:block">
+              <Button size="sm">무료 시작</Button>
+            </Link>
+            <Link href="/admin/sync" className="hidden sm:block" title="동기화 관리">
+              <Button variant="ghost" size="icon">
+                <Settings className="h-5 w-5 text-gray-500" />
+              </Button>
+            </Link>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="lg:hidden"
+              onClick={() => setMobileOpen(!mobileOpen)}
+            >
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Menu */}
+      {mobileOpen && (
+        <div className="lg:hidden border-t border-gray-200 bg-white">
+          <nav className="px-4 py-3 space-y-1">
+            {navItems.map((item) => (
+              <div key={item.href}>
+                <Link
+                  href={item.href}
+                  className="block px-3 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-gray-50"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              </div>
+            ))}
+            <div className="pt-2 flex gap-2">
+              <Link href="/login" className="flex-1" onClick={() => setMobileOpen(false)}>
+                <Button variant="outline" className="w-full">로그인</Button>
+              </Link>
+              <Link href="/register" className="flex-1" onClick={() => setMobileOpen(false)}>
+                <Button className="w-full">회원가입</Button>
+              </Link>
+            </div>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}

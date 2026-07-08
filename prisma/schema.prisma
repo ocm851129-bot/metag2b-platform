@@ -1,0 +1,450 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────
+// 사용자 & 인증
+// ─────────────────────────────────
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  emailVerified DateTime?
+  name          String?
+  image         String?
+  password      String?
+  role          UserRole  @default(USER)
+  phone         String?
+  company       String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  alerts        Alert[]
+  bookmarks     Bookmark[]
+  searchHistory SearchHistory[]
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─────────────────────────────────
+// 입찰 공고
+// ─────────────────────────────────
+model BidNotice {
+  id             String          @id @default(cuid())
+  noticeNo       String          @unique
+  title          String
+  orgName        String
+  bidType        BidType
+  contractMethod ContractMethod
+  category       String
+  region         String
+  budget         BigInt?
+  estimatedPrice BigInt?
+  bidMethod      BidMethod
+  startDate      DateTime
+  endDate        DateTime
+  openDate       DateTime?
+  status         BidStatus       @default(ACTIVE)
+  naraNo         String?
+  orgCode        String?
+  contact        String?
+  contactPhone   String?
+  fileUrl        String?
+  content        String?         @db.Text
+  viewCount      Int             @default(0)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  bidResults   BidResult[]
+  bookmarks    Bookmark[]
+  alertMatches AlertMatch[]
+}
+
+enum BidType {
+  CONSTRUCTION
+  SERVICE
+  GOODS
+  FOREIGN
+  RESEARCH
+  ETC
+}
+
+enum ContractMethod {
+  COMPETITIVE
+  NEGOTIATION
+  OTHER
+}
+
+enum BidMethod {
+  ELECTRONIC
+  PAPER
+  MIXED
+}
+
+enum BidStatus {
+  UPCOMING
+  ACTIVE
+  CLOSED
+  AWARDED
+  CANCELLED
+}
+
+// ─────────────────────────────────
+// 낙찰 결과
+// ─────────────────────────────────
+model BidResult {
+  id             String    @id @default(cuid())
+  resultNo       String    @unique
+  bidNoticeId    String?
+  noticeNo       String
+  title          String
+  orgName        String
+  bidType        BidType
+  awardedCompany String
+  awardedAmount  BigInt?
+  winRate        Float?
+  bidCount       Int?
+  awardedDate    DateTime
+  contractDate   DateTime?
+  completionDate DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  bidNotice BidNotice?     @relation(fields: [bidNoticeId], references: [id])
+  bidders   BidderResult[]
+}
+
+model BidderResult {
+  id          String    @id @default(cuid())
+  bidResultId String
+  companyName String
+  bizNo       String?
+  bidAmount   BigInt?
+  rank        Int?
+  isAwarded   Boolean   @default(false)
+  bidResult   BidResult @relation(fields: [bidResultId], references: [id], onDelete: Cascade)
+}
+
+// ─────────────────────────────────
+// 발주 계획
+// ─────────────────────────────────
+model ProcurementPlan {
+  id          String     @id @default(cuid())
+  planNo      String     @unique
+  title       String
+  orgName     String
+  bidType     BidType
+  category    String
+  region      String
+  budget      BigInt?
+  planYear    Int
+  planQuarter Int?
+  planMonth   Int?
+  description String?    @db.Text
+  status      PlanStatus @default(PLANNED)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+enum PlanStatus {
+  PLANNED
+  CONFIRMED
+  CANCELLED
+}
+
+// ─────────────────────────────────
+// 사전 규격
+// ─────────────────────────────────
+model PreSpec {
+  id        String     @id @default(cuid())
+  specNo    String     @unique
+  title     String
+  orgName   String
+  bidType   BidType
+  category  String
+  budget    BigInt?
+  startDate DateTime
+  endDate   DateTime
+  content   String?    @db.Text
+  fileUrl   String?
+  status    SpecStatus @default(OPEN)
+  viewCount Int        @default(0)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+enum SpecStatus {
+  OPEN
+  CLOSED
+}
+
+// ─────────────────────────────────
+// 기업 정보
+// ─────────────────────────────────
+model Company {
+  id             String       @id @default(cuid())
+  bizNo          String       @unique
+  corpNo         String?      @unique
+  name           String
+  ceoName        String?
+  address        String?
+  region         String?
+  industry       String?
+  bizType        String?
+  establishDate  DateTime?
+  employeeCount  Int?
+  capital        BigInt?
+  annualRevenue  BigInt?
+  companySize    CompanySize?
+  phone          String?
+  fax            String?
+  website        String?
+  email          String?
+  description    String?      @db.Text
+  isActive       Boolean      @default(true)
+  viewCount      Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  financials  CompanyFinancial[]
+  bidHistory  CompanyBidHistory[]
+  bookmarks   Bookmark[]
+}
+
+enum CompanySize {
+  LARGE
+  MIDDLE
+  SMALL
+  MICRO
+  STARTUP
+}
+
+model CompanyFinancial {
+  id              String  @id @default(cuid())
+  companyId       String
+  year            Int
+  revenue         BigInt?
+  operatingProfit BigInt?
+  netProfit       BigInt?
+  totalAssets     BigInt?
+  totalDebt       BigInt?
+  equity          BigInt?
+  debtRatio       Float?
+  company         Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  @@unique([companyId, year])
+}
+
+model CompanyBidHistory {
+  id        String   @id @default(cuid())
+  companyId String
+  bidType   BidType
+  noticeNo  String?
+  title     String
+  orgName   String
+  bidAmount BigInt?
+  isAwarded Boolean  @default(false)
+  bidDate   DateTime
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+}
+
+// ─────────────────────────────────
+// 알림 설정
+// ─────────────────────────────────
+model Alert {
+  id           String    @id @default(cuid())
+  userId       String
+  name         String
+  keywords     String[]
+  bidTypes     BidType[]
+  regions      String[]
+  categories   String[]
+  minBudget    BigInt?
+  maxBudget    BigInt?
+  isEmailAlert Boolean   @default(true)
+  isActive     Boolean   @default(true)
+  lastSentAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  alertMatches AlertMatch[]
+}
+
+model AlertMatch {
+  id          String    @id @default(cuid())
+  alertId     String
+  bidNoticeId String
+  isSent      Boolean   @default(false)
+  sentAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  alert     Alert     @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  bidNotice BidNotice @relation(fields: [bidNoticeId], references: [id], onDelete: Cascade)
+}
+
+// ─────────────────────────────────
+// 북마크
+// ─────────────────────────────────
+model Bookmark {
+  id          String       @id @default(cuid())
+  userId      String
+  type        BookmarkType
+  bidNoticeId String?
+  companyId   String?
+  createdAt   DateTime     @default(now())
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bidNotice BidNotice? @relation(fields: [bidNoticeId], references: [id], onDelete: Cascade)
+  company   Company?   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bidNoticeId])
+  @@unique([userId, companyId])
+}
+
+enum BookmarkType {
+  BID
+  COMPANY
+}
+
+// ─────────────────────────────────
+// 검색 기록
+// ─────────────────────────────────
+model SearchHistory {
+  id        String   @id @default(cuid())
+  userId    String
+  keyword   String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─────────────────────────────────
+// 공지사항
+// ─────────────────────────────────
+model Notice {
+  id        String   @id @default(cuid())
+  title     String
+  content   String   @db.Text
+  isPinned  Boolean  @default(false)
+  viewCount Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─────────────────────────────────
+// FAQ
+// ─────────────────────────────────
+model FAQ {
+  id       String   @id @default(cuid())
+  category String
+  question String
+  answer   String   @db.Text
+  order    Int      @default(0)
+  isActive Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─────────────────────────────────
+// 동기화 로그
+// ─────────────────────────────────
+model SyncLog {
+  id          String    @id @default(cuid())
+  syncType    String
+  status      String
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  itemCount   Int       @default(0)
+  errorMsg    String?   @db.Text
+  params      String?   @db.Text
+}
+
+// ─────────────────────────────────
+// 계약정보 (ContractInfoService)
+// ─────────────────────────────────
+model Contract {
+  id             String    @id @default(cuid())
+  contractNo     String    @unique
+  title          String
+  orgName        String
+  company        String
+  bizNo          String?
+  bidType        BidType   @default(ETC)
+  contractMethod ContractMethod @default(COMPETITIVE)
+  contractAmount BigInt?
+  contractDate   DateTime?
+  startDate      DateTime?
+  endDate        DateTime?
+  category       String    @default("")
+  region         String    @default("")
+  noticeNo       String?
+  naraNo         String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+// ─────────────────────────────────
+// 조달요청 (PrcrmntReqInfoService)
+// ─────────────────────────────────
+model ProcurementRequest {
+  id          String    @id @default(cuid())
+  reqNo       String    @unique
+  title       String
+  orgName     String
+  bidType     BidType   @default(ETC)
+  category    String    @default("")
+  region      String    @default("")
+  budget      BigInt?
+  reqDate     DateTime
+  dueDate     DateTime?
+  status      String    @default("REQUESTED")
+  description String?   @db.Text
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// ─────────────────────────────────
+// 일별 통계
+// ─────────────────────────────────
+model DailyStats {
+  id             String   @id @default(cuid())
+  date           DateTime @unique
+  totalBids      Int      @default(0)
+  newBids        Int      @default(0)
+  totalAmount    BigInt   @default(0)
+  totalResults   Int      @default(0)
+  totalCompanies Int      @default(0)
+  createdAt      DateTime @default(now())
+}
