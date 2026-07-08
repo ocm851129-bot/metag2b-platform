@@ -178,14 +178,18 @@ export default function SyncAdminPage() {
                   <p className="text-xs text-red-500 mt-1">{apiKeyError}</p>
                 )}
                 {(apiKeyValid === false) && (
-                  <div className="mt-2 p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800 space-y-1">
-                    <p className="font-semibold">API 키 갱신 방법:</p>
+                  <div className="mt-2 p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800 space-y-2">
+                    <p className="font-semibold">⚠️ 공공데이터포털 서비스키 발급 필요</p>
+                    <p>차세대 나라장터(www.g2b.go.kr) 계정키는 서버-to-서버 API 호출이 불가합니다.<br/>
+                    <strong>data.go.kr 공공데이터포털</strong>에서 별도 서비스키를 발급받아야 합니다.</p>
                     <ol className="list-decimal list-inside space-y-0.5">
-                      <li><a href="https://www.data.go.kr" target="_blank" rel="noopener noreferrer" className="underline text-blue-600">data.go.kr</a> 로그인 → 마이페이지 → 개발계정</li>
-                      <li>활용신청: <span className="font-mono bg-amber-100 px-1">나라장터 입찰정보서비스</span> 검색 후 인증키 확인</li>
-                      <li>.env 파일의 <span className="font-mono bg-amber-100 px-1">G2B_API_KEY</span>를 발급받은 서비스키(Decoding)로 교체</li>
-                      <li>서버 재시작 후 다시 동기화 실행</li>
+                      <li><a href="https://www.data.go.kr" target="_blank" rel="noopener noreferrer" className="underline text-blue-600">data.go.kr</a> 회원가입/로그인</li>
+                      <li>검색창에 <span className="font-mono bg-amber-100 px-1">나라장터 입찰공고정보서비스</span> 검색</li>
+                      <li>활용신청 → 승인 후 <span className="font-mono bg-amber-100 px-1">일반 인증키 (Decoding)</span> 복사</li>
+                      <li><span className="font-mono bg-amber-100 px-1">.env</span>의 <span className="font-mono bg-amber-100 px-1">G2B_API_KEY</span>를 발급키로 교체</li>
+                      <li>서버 재시작 후 동기화 실행</li>
                     </ol>
+                    <p className="text-gray-500">※ data.go.kr 키 형식: 88자 이상 Base64 문자열 (영문 대소문자+숫자+/+=)</p>
                   </div>
                 )}
               </div>
