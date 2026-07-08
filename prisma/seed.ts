@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { PrismaClient, BidType, BidStatus, BidMethod, ContractMethod, CompanySize, PlanStatus, SpecStatus } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
