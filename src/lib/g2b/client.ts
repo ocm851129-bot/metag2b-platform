@@ -1,6 +1,7 @@
 import axios, { AxiosInstance } from "axios";
 import { G2BResponse } from "./types";
 
+// 차세대 나라장터 API: /BidPublicInfoService 없는 단순 경로
 const G2B_BASE = "https://apis.data.go.kr/1230000";
 const DEFAULT_ROWS = 100;
 const REQUEST_DELAY_MS = 300;

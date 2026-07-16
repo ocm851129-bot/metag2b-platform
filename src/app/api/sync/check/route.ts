@@ -18,7 +18,7 @@ export async function GET() {
     const start = `${past.getFullYear()}${String(past.getMonth() + 1).padStart(2, "0")}${String(past.getDate()).padStart(2, "0")}0000`;
 
     const res = await axios.get(
-      "https://apis.data.go.kr/1230000/BidPublicInfoService/getBidPblancListInfoCnstwk",
+      "https://apis.data.go.kr/1230000/getBidPblancListInfoCnstwk",
       {
         params: {
           serviceKey: decodeURIComponent(apiKey),

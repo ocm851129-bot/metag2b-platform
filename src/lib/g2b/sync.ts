@@ -21,26 +21,10 @@ export interface SyncResult {
 // ─── 입찰공고 동기화 ─────────────────────────────────────────
 
 const BID_ENDPOINTS: Array<{ path: string; bidType: BidType; label: string }> = [
-  {
-    path: "/BidPublicInfoService/getBidPblancListInfoCnstwk",
-    bidType: BidType.CONSTRUCTION,
-    label: "입찰공고(공사)",
-  },
-  {
-    path: "/BidPublicInfoService/getBidPblancListInfoServc",
-    bidType: BidType.SERVICE,
-    label: "입찰공고(용역)",
-  },
-  {
-    path: "/BidPublicInfoService/getBidPblancListInfoThng",
-    bidType: BidType.GOODS,
-    label: "입찰공고(물품)",
-  },
-  {
-    path: "/BidPublicInfoService/getBidPblancListInfoFrgcpt",
-    bidType: BidType.FOREIGN,
-    label: "입찰공고(외자)",
-  },
+  { path: "/getBidPblancListInfoCnstwk", bidType: BidType.CONSTRUCTION, label: "입찰공고(공사)" },
+  { path: "/getBidPblancListInfoServc",  bidType: BidType.SERVICE,      label: "입찰공고(용역)" },
+  { path: "/getBidPblancListInfoThng",   bidType: BidType.GOODS,        label: "입찰공고(물품)" },
+  { path: "/getBidPblancListInfoFrgcpt", bidType: BidType.FOREIGN,      label: "입찰공고(외자)" },
 ];
 
 export async function syncBidNotices(options: SyncOptions = {}): Promise<SyncResult> {
@@ -95,21 +79,9 @@ export async function syncBidNotices(options: SyncOptions = {}): Promise<SyncRes
 // ─── 낙찰결과 동기화 ─────────────────────────────────────────
 
 const RESULT_ENDPOINTS: Array<{ path: string; bidType: BidType; label: string }> = [
-  {
-    path: "/BidResultInfoService/getBidResultListInfoCnstwk",
-    bidType: BidType.CONSTRUCTION,
-    label: "낙찰결과(공사)",
-  },
-  {
-    path: "/BidResultInfoService/getBidResultListInfoServc",
-    bidType: BidType.SERVICE,
-    label: "낙찰결과(용역)",
-  },
-  {
-    path: "/BidResultInfoService/getBidResultListInfoThng",
-    bidType: BidType.GOODS,
-    label: "낙찰결과(물품)",
-  },
+  { path: "/getBidResultListInfoCnstwk", bidType: BidType.CONSTRUCTION, label: "낙찰결과(공사)" },
+  { path: "/getBidResultListInfoServc",  bidType: BidType.SERVICE,      label: "낙찰결과(용역)" },
+  { path: "/getBidResultListInfoThng",   bidType: BidType.GOODS,        label: "낙찰결과(물품)" },
 ];
 
 export async function syncBidResults(options: SyncOptions = {}): Promise<SyncResult> {
@@ -178,7 +150,7 @@ export async function syncProcurementPlans(options: SyncOptions = {}): Promise<S
 
   try {
     const items = await fetchAllPages<G2BProcurementPlan>(
-      "/PubPrcrmntPlanInfoService/getPubPrcrmntPlanList",
+      "/getPubPrcrmntPlanList",
       dateParams,
       maxPages
     );
@@ -214,21 +186,9 @@ export async function syncProcurementPlans(options: SyncOptions = {}): Promise<S
 // ─── 사전규격 동기화 ─────────────────────────────────────────
 
 const PRE_SPEC_ENDPOINTS: Array<{ path: string; bidType: BidType; label: string }> = [
-  {
-    path: "/PreProcureInfoService/getPreProcureListInfoCnstwk",
-    bidType: BidType.CONSTRUCTION,
-    label: "사전규격(공사)",
-  },
-  {
-    path: "/PreProcureInfoService/getPreProcureListInfoServc",
-    bidType: BidType.SERVICE,
-    label: "사전규격(용역)",
-  },
-  {
-    path: "/PreProcureInfoService/getPreProcureListInfoThng",
-    bidType: BidType.GOODS,
-    label: "사전규격(물품)",
-  },
+  { path: "/getPreProcureListInfoCnstwk", bidType: BidType.CONSTRUCTION, label: "사전규격(공사)" },
+  { path: "/getPreProcureListInfoServc",  bidType: BidType.SERVICE,      label: "사전규격(용역)" },
+  { path: "/getPreProcureListInfoThng",   bidType: BidType.GOODS,        label: "사전규격(물품)" },
 ];
 
 export async function syncPreSpecs(options: SyncOptions = {}): Promise<SyncResult> {
@@ -280,9 +240,9 @@ export async function syncPreSpecs(options: SyncOptions = {}): Promise<SyncResul
 // ─── 계약정보 동기화 (ContractInfoService) ───────────────────
 
 const CONTRACT_ENDPOINTS: Array<{ path: string; bidType: BidType; label: string }> = [
-  { path: "/ContractInfoService/getContractListInfoCnstwk", bidType: BidType.CONSTRUCTION, label: "계약정보(공사)" },
-  { path: "/ContractInfoService/getContractListInfoServc",  bidType: BidType.SERVICE,      label: "계약정보(용역)" },
-  { path: "/ContractInfoService/getContractListInfoThng",   bidType: BidType.GOODS,        label: "계약정보(물품)" },
+  { path: "/getContractListInfoCnstwk", bidType: BidType.CONSTRUCTION, label: "계약정보(공사)" },
+  { path: "/getContractListInfoServc",  bidType: BidType.SERVICE,      label: "계약정보(용역)" },
+  { path: "/getContractListInfoThng",   bidType: BidType.GOODS,        label: "계약정보(물품)" },
 ];
 
 export async function syncContracts(options: SyncOptions = {}): Promise<SyncResult> {
@@ -342,7 +302,7 @@ export async function syncProcurementReqs(options: SyncOptions = {}): Promise<Sy
 
   try {
     const items = await fetchAllPages<G2BProcurementReq>(
-      "/PrcrmntReqInfoService/getPrcrmntReqListInfo",
+      "/getPrcrmntReqListInfo",
       dateParams,
       maxPages
     );
@@ -389,7 +349,7 @@ export async function syncIntgBidInfo(options: SyncOptions = {}): Promise<SyncRe
 
   try {
     const items = await fetchAllPages<G2BIntgBidInfo>(
-      "/IntgBidPblancPublcInfoService/getIntgBidPblancListInfo",
+      "/getIntgBidPblancListInfo",
       dateParams,
       maxPages
     );
