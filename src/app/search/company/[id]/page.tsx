@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Building2, MapPin, Phone, Globe, Mail, Users, Calendar, TrendingUp, Eye } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { BookmarkButton } from "@/components/bookmark-button";
 import { prisma } from "@/lib/prisma";
 import { formatAmount, formatDate, COMPANY_SIZE_LABELS, BID_TYPE_LABELS } from "@/lib/utils";
 
@@ -48,6 +49,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
                 <span>조회 {company.viewCount.toLocaleString()}회</span>
               </div>
             </div>
+            <BookmarkButton type="COMPANY" companyId={company.id} className="px-4 py-2 shrink-0" />
           </div>
 
           <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">

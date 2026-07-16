@@ -56,6 +56,11 @@ export default function AlertsPage() {
     }
   };
 
+  const handleDelete = async (id: string) => {
+    const res = await fetch(`/api/alerts/${id}`, { method: "DELETE" });
+    if (res.ok) fetchAlerts();
+  };
+
   const toggleType = (t: string) => {
     setForm((p) => ({ ...p, bidTypes: p.bidTypes.includes(t) ? p.bidTypes.filter((x) => x !== t) : [...p.bidTypes, t] }));
   };
@@ -193,7 +198,12 @@ export default function AlertsPage() {
                       </div>
                     </div>
                     <div className="flex gap-1 ml-3">
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-red-400 hover:text-red-600">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-red-400 hover:text-red-600"
+                        onClick={() => handleDelete(alert.id)}
+                      >
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
