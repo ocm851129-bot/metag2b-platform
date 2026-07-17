@@ -3,10 +3,28 @@ export const dynamic = "force-dynamic";
 import { prisma } from "@/lib/prisma";
 import { CompanyClient } from "./CompanyClient";
 
-export default async function CompanyPage() {
+export default async function CompanyPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string>>;
+}) {
+  const params = await searchParams;
+  const q = params.q || "";
+
+  const where = {
+    isActive: true,
+    ...(q ? {
+      OR: [
+        { name: { contains: q, mode: "insensitive" as const } },
+        { bizNo: { contains: q } },
+        { ceoName: { contains: q, mode: "insensitive" as const } },
+      ],
+    } : {}),
+  };
+
   const [items, total] = await Promise.all([
     prisma.company.findMany({
-      where: { isActive: true },
+      where,
       orderBy: { viewCount: "desc" },
       take: 20,
       select: {
@@ -15,7 +33,7 @@ export default async function CompanyPage() {
         employeeCount: true, annualRevenue: true, establishDate: true, viewCount: true,
       },
     }).catch(() => []),
-    prisma.company.count({ where: { isActive: true } }).catch(() => 0),
+    prisma.company.count({ where }).catch(() => 0),
   ]);
 
   const serialized = items.map((c) => ({
@@ -24,5 +42,5 @@ export default async function CompanyPage() {
     establishDate: c.establishDate?.toISOString() ?? null,
   }));
 
-  return <CompanyClient initialItems={serialized} initialTotal={total} />;
+  return <CompanyClient initialItems={serialized} initialTotal={total} initialQuery={q} />;
 }

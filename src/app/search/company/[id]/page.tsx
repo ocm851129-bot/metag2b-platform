@@ -2,12 +2,14 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Building2, MapPin, Phone, Globe, Mail, Users, Calendar, TrendingUp, Eye } from "lucide-react";
+import { ArrowLeft, Building2, MapPin, Phone, Globe, Mail, Users, Calendar, TrendingUp, Eye, Award, BarChart3 } from "lucide-react";
+import { Prisma } from "@prisma/client";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BookmarkButton } from "@/components/bookmark-button";
 import { prisma } from "@/lib/prisma";
 import { formatAmount, formatDate, COMPANY_SIZE_LABELS, BID_TYPE_LABELS } from "@/lib/utils";
+import { computeCompanyScore, findCompetitors } from "@/lib/scoring";
 
 export default async function CompanyDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -24,6 +26,26 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
 
   const awardedCount = company.bidHistory.filter((b) => b.isAwarded).length;
   const winRate = company.bidHistory.length > 0 ? Math.round((awardedCount / company.bidHistory.length) * 100) : 0;
+
+  const myScore = computeCompanyScore(company, company.financials, company.bidHistory);
+
+  const competitorWhereOr: Prisma.CompanyWhereInput[] = [];
+  if (company.industry) competitorWhereOr.push({ industry: company.industry });
+  if (company.region) competitorWhereOr.push({ region: company.region });
+
+  const competitorCandidates = competitorWhereOr.length > 0
+    ? await prisma.company.findMany({
+        where: { isActive: true, id: { not: company.id }, OR: competitorWhereOr },
+        include: { financials: true, bidHistory: true },
+        take: 30,
+      })
+    : [];
+
+  const competitors = findCompetitors(
+    company,
+    competitorCandidates.map((c) => ({ company: c, financials: c.financials, bidHistory: c.bidHistory })),
+    5
+  );
 
   return (
     <div className="min-h-screen bg-gray-50 py-6 px-4">
@@ -155,6 +177,94 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
             </CardContent>
           </Card>
         </div>
+
+        {/* 종합 평가 점수 */}
+        <Card className="mt-4">
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <Award className="h-4 w-4 text-blue-600" /> 종합 평가 점수
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-3">
+              {[
+                { label: "정량 점수", value: myScore.quantitative, color: "bg-blue-600" },
+                { label: "정성 점수 (추정)", value: myScore.qualitative, color: "bg-purple-600" },
+                { label: "종합 점수", value: myScore.overall, color: "bg-green-600" },
+              ].map((s) => (
+                <div key={s.label}>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="text-gray-600">{s.label}</span>
+                    <span className="font-bold text-gray-900">{s.value}점</span>
+                  </div>
+                  <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div className={`h-full ${s.color}`} style={{ width: `${s.value}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="text-xs text-gray-400">
+              정량 점수는 재무·수주 데이터를, 정성 점수는 업력·사업 다양성·최근 활동성을 바탕으로 자동 산출한 추정 지표입니다.
+            </p>
+          </CardContent>
+        </Card>
+
+        {/* 경쟁사 비교 */}
+        {competitors.length > 0 && (
+          <Card className="mt-4">
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <BarChart3 className="h-4 w-4 text-blue-600" /> 경쟁사 비교
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="border-b text-xs text-gray-500">
+                    <tr>
+                      <th className="text-left pb-2 font-medium">기업명</th>
+                      <th className="text-left pb-2 font-medium hidden sm:table-cell">업종</th>
+                      <th className="text-left pb-2 font-medium hidden sm:table-cell">지역</th>
+                      <th className="text-left pb-2 font-medium">규모</th>
+                      <th className="text-right pb-2 font-medium">낙찰률</th>
+                      <th className="text-right pb-2 font-medium">종합점수</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    <tr className="bg-blue-50/50">
+                      <td className="py-2 font-semibold text-gray-900">
+                        {company.name} <span className="text-xs text-blue-600 font-normal">(현재 기업)</span>
+                      </td>
+                      <td className="py-2 hidden sm:table-cell text-gray-600">{company.industry || "-"}</td>
+                      <td className="py-2 hidden sm:table-cell text-gray-600">{company.region || "-"}</td>
+                      <td className="py-2">
+                        {company.companySize ? <Badge variant="outline">{COMPANY_SIZE_LABELS[company.companySize]}</Badge> : "-"}
+                      </td>
+                      <td className="py-2 text-right">{winRate}%</td>
+                      <td className="py-2 text-right font-bold">{myScore.overall}</td>
+                    </tr>
+                    {competitors.map((c) => (
+                      <tr key={c.company.id}>
+                        <td className="py-2">
+                          <Link href={`/search/company/${c.company.id}`} className="text-blue-600 hover:text-blue-800 font-medium">
+                            {c.company.name}
+                          </Link>
+                        </td>
+                        <td className="py-2 hidden sm:table-cell text-gray-600">{c.company.industry || "-"}</td>
+                        <td className="py-2 hidden sm:table-cell text-gray-600">{c.company.region || "-"}</td>
+                        <td className="py-2">
+                          {c.company.companySize ? <Badge variant="outline">{COMPANY_SIZE_LABELS[c.company.companySize]}</Badge> : "-"}
+                        </td>
+                        <td className="py-2 text-right">{Math.round(c.score.breakdown.bidCapability)}%</td>
+                        <td className="py-2 text-right font-bold">{c.score.overall}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Company Info */}
         <Card className="mt-4">

@@ -64,7 +64,18 @@ export function BidSearchClient({ initialItems, initialTotal, initialQuery = "",
     fetchBids();
   }, [fetchBids]);
 
-  const handleSearch = (e: React.FormEvent) => { e.preventDefault(); setQuery(inputQuery); setPage(1); };
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    setQuery(inputQuery);
+    setPage(1);
+    if (inputQuery.trim()) {
+      fetch("/api/search-history", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ keyword: inputQuery.trim(), type: "BID" }),
+      }).catch(() => {});
+    }
+  };
   const clearFilter = () => { setType(""); setStatus(""); setRegion(""); setCategory(""); setQuery(""); setInputQuery(""); setPage(1); };
   const hasFilter = type || status || region || category;
 

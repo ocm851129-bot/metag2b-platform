@@ -19,11 +19,12 @@ interface CompanyItem {
 interface Props {
   initialItems: CompanyItem[];
   initialTotal: number;
+  initialQuery?: string;
 }
 
-export function CompanyClient({ initialItems, initialTotal }: Props) {
-  const [inputQuery, setInputQuery] = useState("");
-  const [query, setQuery] = useState("");
+export function CompanyClient({ initialItems, initialTotal, initialQuery = "" }: Props) {
+  const [inputQuery, setInputQuery] = useState(initialQuery);
+  const [query, setQuery] = useState(initialQuery);
   const [region, setRegion] = useState("");
   const [size, setSize] = useState("");
   const [page, setPage] = useState(1);
@@ -56,6 +57,13 @@ export function CompanyClient({ initialItems, initialTotal }: Props) {
   const handleSearch = () => {
     setQuery(inputQuery);
     setPage(1);
+    if (inputQuery.trim()) {
+      fetch("/api/search-history", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ keyword: inputQuery.trim(), type: "COMPANY" }),
+      }).catch(() => {});
+    }
   };
 
   return (

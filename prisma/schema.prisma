@@ -343,11 +343,17 @@ enum BookmarkType {
 // 검색 기록
 // ─────────────────────────────────
 model SearchHistory {
-  id        String   @id @default(cuid())
+  id        String     @id @default(cuid())
   userId    String
   keyword   String
-  createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      SearchType @default(BID)
+  createdAt DateTime   @default(now())
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum SearchType {
+  BID
+  COMPANY
 }
 
 // ─────────────────────────────────

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Search, Bell, Star, Menu, X, ChevronDown, Building2, LogIn, Settings } from "lucide-react";
+import { Search, Bell, Star, Menu, X, ChevronDown, Building2, LogIn, Settings, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -118,6 +118,11 @@ export function Header() {
             <Link href="/search/bid">
               <Button variant="ghost" size="icon">
                 <Search className="h-5 w-5" />
+              </Button>
+            </Link>
+            <Link href="/my/dashboard">
+              <Button variant="ghost" size="icon" title="대시보드">
+                <LayoutDashboard className="h-5 w-5" />
               </Button>
             </Link>
             <Link href="/my/bookmarks">
