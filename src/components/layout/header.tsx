@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Search, Bell, Star, Menu, X, ChevronDown, Building2, LogIn, Settings, LayoutDashboard } from "lucide-react";
+import { Search, Bell, Star, Menu, X, ChevronDown, Building2, LogIn, Settings, LayoutDashboard, LogOut, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -58,10 +58,25 @@ const navItems = [
   },
 ];
 
-export function Header() {
+interface HeaderUser {
+  name?: string | null;
+  email?: string | null;
+}
+
+export function Header({ user }: { user: HeaderUser | null }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+
+  const handleLogout = async () => {
+    const { signOut } = await import("next-auth/react");
+    await signOut({ redirect: false });
+    setUserMenuOpen(false);
+    router.push("/");
+    router.refresh();
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white shadow-sm">
@@ -135,15 +150,51 @@ export function Header() {
                 <Bell className="h-5 w-5" />
               </Button>
             </Link>
-            <Link href="/login" className="hidden sm:block">
-              <Button variant="outline" size="sm" className="gap-1">
-                <LogIn className="h-4 w-4" />
-                로그인
-              </Button>
-            </Link>
-            <Link href="/register" className="hidden sm:block">
-              <Button size="sm">무료 시작</Button>
-            </Link>
+            {user ? (
+              <div
+                className="relative hidden sm:block"
+                onMouseEnter={() => setUserMenuOpen(true)}
+                onMouseLeave={() => setUserMenuOpen(false)}
+              >
+                <Button variant="outline" size="sm" className="gap-1.5">
+                  <UserIcon className="h-4 w-4" />
+                  {user.name || user.email}
+                </Button>
+                {userMenuOpen && (
+                  <div className="absolute right-0 top-full mt-1 w-48 rounded-lg border border-gray-200 bg-white shadow-lg py-1">
+                    <div className="px-4 py-2 text-xs text-gray-400 truncate border-b border-gray-100">{user.email}</div>
+                    <Link href="/my/dashboard" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                      대시보드
+                    </Link>
+                    <Link href="/my/bookmarks" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                      관심 목록
+                    </Link>
+                    <Link href="/my/alerts" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                      알림 설정
+                    </Link>
+                    <button
+                      onClick={handleLogout}
+                      className="flex w-full items-center gap-1.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                      로그아웃
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                <Link href="/login" className="hidden sm:block">
+                  <Button variant="outline" size="sm" className="gap-1">
+                    <LogIn className="h-4 w-4" />
+                    로그인
+                  </Button>
+                </Link>
+                <Link href="/register" className="hidden sm:block">
+                  <Button size="sm">무료 시작</Button>
+                </Link>
+              </>
+            )}
             <Link href="/admin/sync" className="hidden sm:block" title="동기화 관리">
               <Button variant="ghost" size="icon">
                 <Settings className="h-5 w-5 text-gray-500" />
@@ -176,14 +227,32 @@ export function Header() {
                 </Link>
               </div>
             ))}
-            <div className="pt-2 flex gap-2">
-              <Link href="/login" className="flex-1" onClick={() => setMobileOpen(false)}>
-                <Button variant="outline" className="w-full">로그인</Button>
-              </Link>
-              <Link href="/register" className="flex-1" onClick={() => setMobileOpen(false)}>
-                <Button className="w-full">회원가입</Button>
-              </Link>
-            </div>
+            {user ? (
+              <div className="pt-2">
+                <div className="px-3 py-1.5 text-xs text-gray-400 truncate">{user.name || user.email}</div>
+                <div className="flex gap-2">
+                  <Link href="/my/dashboard" className="flex-1" onClick={() => setMobileOpen(false)}>
+                    <Button variant="outline" className="w-full">대시보드</Button>
+                  </Link>
+                  <Button
+                    variant="outline"
+                    className="flex-1 text-red-600 hover:text-red-600"
+                    onClick={() => { setMobileOpen(false); handleLogout(); }}
+                  >
+                    로그아웃
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="pt-2 flex gap-2">
+                <Link href="/login" className="flex-1" onClick={() => setMobileOpen(false)}>
+                  <Button variant="outline" className="w-full">로그인</Button>
+                </Link>
+                <Link href="/register" className="flex-1" onClick={() => setMobileOpen(false)}>
+                  <Button className="w-full">회원가입</Button>
+                </Link>
+              </div>
+            )}
           </nav>
         </div>
       )}
