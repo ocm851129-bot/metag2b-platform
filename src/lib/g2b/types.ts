@@ -4,7 +4,8 @@ export interface G2BResponse<T> {
   response: {
     header: { resultCode: string; resultMsg: string };
     body: {
-      items: { item: T | T[] } | "";
+      // 서비스에 따라 배열을 그대로 주거나 { item: T | T[] }로 감싸서 준다.
+      items: T[] | { item: T | T[] } | "" | null;
       numOfRows: number;
       pageNo: number;
       totalCount: number;
@@ -39,94 +40,85 @@ export interface G2BBidNotice {
   rsrvtnPrceRngEndRate?: string;
 }
 
-// ─── 낙찰결과 ───────────────────────────────────────────────
+// ─── 낙찰결과 (ScsbidInfoService: getScsbidListSttusXxx) ─────
 export interface G2BBidResult {
-  bidNtceNo: string;          // 입찰공고번호
-  bidNtceOrd: string;         // 입찰공고차수
-  bidNtceNm: string;          // 입찰공고명
-  ntceInsttNm: string;        // 공고기관명
-  dminsttNm: string;          // 수요기관명
-  sucsfbidCmpnynm?: string;   // 낙찰업체명
-  sucsfbidCmpnyBizno?: string;// 낙찰업체사업자번호
-  sucsfbidAmt?: string;       // 낙찰금액
-  sucsfbidRt?: string;        // 낙찰률
-  totbidprcCnt?: string;      // 총투찰건수
-  bidprcDt?: string;          // 투찰일시
-  rsltDt?: string;            // 낙찰일시
-  presmptPrce?: string;       // 추정가격
-  cntrctDt?: string;          // 계약일시
-  opengDt?: string;           // 개찰일시
-  indstrytyCdNm?: string;     // 업종코드명
+  bidNtceNo: string;           // 입찰공고번호
+  bidNtceOrd: string;          // 입찰공고차수
+  bidNtceNm: string;           // 입찰공고명
+  dminsttNm?: string;          // 수요기관명
+  bidwinnrNm?: string;         // 낙찰자명
+  bidwinnrBizno?: string;      // 낙찰자사업자번호
+  bidwinnrCeoNm?: string;      // 낙찰자대표자명
+  sucsfbidAmt?: string;        // 낙찰금액
+  sucsfbidRate?: string;       // 낙찰률
+  prtcptCnum?: string;         // 참가업체수
+  rlOpengDt?: string;          // 실개찰일시
+  rgstDt?: string;             // 등록일시
+  fnlSucsfDate?: string;       // 최종낙찰일
 }
 
-// ─── 발주계획 ───────────────────────────────────────────────
+// ─── 발주계획 (OrderPlanSttusService: getOrderPlanSttusListXxx) ─
 export interface G2BProcurementPlan {
-  prdctnPlnNo: string;        // 생산계획번호
-  prdctnPlnNm: string;        // 생산계획명
-  ntceInsttNm: string;        // 공고기관명
-  ntceInsttCd: string;        // 공고기관코드
-  dminsttNm?: string;         // 수요기관명
-  presmptPrce?: string;       // 추정가격
-  prdlnNm?: string;           // 품명
-  indstrytyCdNm?: string;     // 업종코드명
-  dtldBidPlcNm?: string;      // 지역
-  bidNtceYmd?: string;        // 입찰공고예정일
-  bidNtceDt?: string;         // 입찰공고예정일시
-  rlDminsttNm?: string;       // 실수요기관
-  rgstDt: string;             // 등록일시
-  plnSttusNm?: string;        // 계획상태명
+  orderPlanUntyNo: string;     // 발주계획통합번호
+  bizNm: string;                // 사업명
+  orderInsttNm: string;         // 발주기관명
+  orderInsttCd?: string;        // 발주기관코드
+  deptNm?: string;              // 소관기관명
+  orderYear: string;             // 발주년도
+  orderMnth?: string;            // 발주월
+  cntrctMthdNm?: string;         // 계약방법명
+  sumOrderAmt?: string;          // 총발주금액
+  prdctClsfcNoNm?: string;       // 물품분류명
+  cnstwkRgnNm?: string;          // 공사지역명
+  nticeDt?: string;              // 게시일시
+  ofclNm?: string;               // 담당자명
+  telNo?: string;                // 담당자전화
 }
 
-// ─── 사전규격 ───────────────────────────────────────────────
+// ─── 사전규격 (HrcspSsstndrdInfoService: getPublicPrcureThngInfoXxx) ─
 export interface G2BPreSpec {
-  bfSpecRgsno: string;        // 사전규격등록번호
-  bfSpecNm: string;           // 사전규격명
-  ntceInsttNm: string;        // 공고기관명
-  ntceInsttCd: string;        // 공고기관코드
-  dminsttNm?: string;         // 수요기관명
-  presmptPrce?: string;       // 추정가격
-  indstrytyCdNm?: string;     // 업종코드명
-  dtldBidPlcNm?: string;      // 지역
-  rgstDt: string;             // 등록일시
-  opninRcvDdlnDt?: string;    // 의견수렴기한
-  spcfctnDscrtn?: string;     // 규격설명
-  atchFileUrl?: string;       // 첨부파일URL
-  bfSpecSttusNm?: string;     // 사전규격상태명
+  bfSpecRgstNo: string;        // 사전규격등록번호
+  prdctClsfcNoNm?: string;     // 품명
+  orderInsttNm?: string;       // 발주기관명
+  rlDminsttNm?: string;        // 실수요기관명
+  asignBdgtAmt?: string;       // 배정예산금액
+  rcptDt?: string;             // 접수일시(등록)
+  opninRgstClseDt?: string;    // 의견등록마감일시
+  ofclNm?: string;             // 담당자명
+  ofclTelNo?: string;          // 담당자전화
+  rgstDt?: string;             // 등록일시
+  specDocFileUrl1?: string;    // 규격서파일URL
 }
 
-// ─── 계약정보 ────────────────────────────────────────────────
+// ─── 계약정보 (CntrctInfoService: getCntrctInfoListXxx) ──────
 export interface G2BContract {
-  cntrctNo: string;           // 계약번호
-  cntrctNm: string;           // 계약명
-  ntceInsttNm: string;        // 공고기관명
-  dminsttNm?: string;         // 수요기관명
-  cmpnyNm?: string;           // 계약업체명
-  bizno?: string;             // 사업자번호
-  cntrctAmt?: string;         // 계약금액
-  cntrctDt?: string;          // 계약일시
-  cntrctPerdBgnDt?: string;   // 계약기간시작
-  cntrctPerdEndDt?: string;   // 계약기간종료
-  cntrctMthdNm?: string;      // 계약방법명
-  indstrytyCdNm?: string;     // 업종코드명
-  dtldBidPlcNm?: string;      // 지역
-  bidNtceNo?: string;         // 입찰공고번호
-  ntceInsttCd?: string;       // 기관코드
+  untyCntrctNo: string;        // 통합계약번호
+  cntrctNm: string;             // 계약명
+  cntrctInsttNm?: string;       // 계약기관명
+  dminsttList?: string;         // 수요기관목록
+  corpList?: string;            // 업체목록 (원문 그대로: [순번^역할^...^업체명^대표자^...])
+  totCntrctAmt?: string;        // 총계약금액
+  cntrctCnclsDate?: string;     // 계약체결일자
+  cntrctDate?: string;          // 계약일자
+  cntrctCnclsMthdNm?: string;   // 계약체결방법명
+  pubPrcrmntClsfcNm?: string;   // 물품분류명
+  ntceNo?: string;              // 공고번호(입찰공고번호)
+  cntrctInsttCd?: string;       // 계약기관코드
 }
 
-// ─── 조달요청 ────────────────────────────────────────────────
+// ─── 조달요청 (PrcrmntReqInfoService: getPrcrmntReqInfoListXxx) ─
 export interface G2BProcurementReq {
-  prcrmntReqNo: string;       // 조달요청번호
-  prcrmntReqNm: string;       // 조달요청명
-  dminsttNm: string;          // 수요기관명
-  ntceInsttNm?: string;       // 공고기관명
-  prdctClsfcNoNm?: string;    // 품목분류
-  indstrytyCdNm?: string;     // 업종코드명
-  prsmptAmt?: string;         // 추정금액
-  prcrmntReqDt?: string;      // 조달요청일시
-  dlvrDueDt?: string;         // 납품기한
-  dtldBidPlcNm?: string;      // 지역
-  reqSttusNm?: string;        // 요청상태명
-  spcfctnDscrtn?: string;     // 규격설명
+  prcrmntReqNo: string;        // 조달요청번호
+  prcrmntReqNm: string;        // 조달요청명
+  orderInsttNm?: string;       // 발주기관명
+  bsnsDivNm?: string;          // 업무구분명
+  rprsntPrdctClsfcNoNm?: string; // 대표품목분류명
+  rprsntAmt?: string;          // 대표금액
+  bdgtAmt?: string;            // 예산금액
+  rcptDt?: string;             // 접수일시
+  rprsntDedtDate?: string;     // 대표납품기한
+  rprsntDlvrPlce?: string;     // 대표납품장소
+  inptDt?: string;             // 입력일시
 }
 
 // ─── 계약과정 통합공개 ──────────────────────────────────────

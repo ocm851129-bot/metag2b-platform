@@ -77,9 +77,9 @@ export function mapBidNotice(item: G2BBidNotice, defaultBidType: BidType) {
 
 export function mapBidResult(item: G2BBidResult, defaultBidType: BidType) {
   const awardedDate =
-    parseG2BDate(item.rsltDt) ??
-    parseG2BDate(item.bidprcDt) ??
-    parseG2BDate(item.opengDt) ??
+    parseG2BDate(item.fnlSucsfDate) ??
+    parseG2BDate(item.rlOpengDt) ??
+    parseG2BDate(item.rgstDt) ??
     new Date();
 
   const resultNo = `${item.bidNtceNo}-${item.bidNtceOrd || "00"}-R`;
@@ -88,87 +88,87 @@ export function mapBidResult(item: G2BBidResult, defaultBidType: BidType) {
     resultNo,
     noticeNo: item.bidNtceNo,
     title: item.bidNtceNm?.trim() || "(제목없음)",
-    orgName: item.ntceInsttNm?.trim() || item.dminsttNm?.trim() || "",
+    orgName: item.dminsttNm?.trim() || "",
     bidType: mapBidType(undefined, defaultBidType),
-    awardedCompany: item.sucsfbidCmpnynm?.trim() || "미정",
+    awardedCompany: item.bidwinnrNm?.trim() || "미정",
     awardedAmount: parseBigInt(item.sucsfbidAmt),
-    winRate: item.sucsfbidRt ? parseFloat(item.sucsfbidRt) : null,
-    bidCount: item.totbidprcCnt ? parseInt(item.totbidprcCnt) : null,
+    winRate: item.sucsfbidRate ? parseFloat(item.sucsfbidRate) : null,
+    bidCount: item.prtcptCnum ? parseInt(item.prtcptCnum) : null,
     awardedDate,
-    contractDate: parseG2BDate(item.cntrctDt) ?? null,
+    contractDate: null,
   };
 }
 
 // ─── ProcurementPlan 매핑 ────────────────────────────────────
 
-function mapPlanStatus(raw: string | undefined): PlanStatus {
-  if (!raw) return PlanStatus.PLANNED;
-  if (raw.includes("확정")) return PlanStatus.CONFIRMED;
-  if (raw.includes("취소")) return PlanStatus.CANCELLED;
-  return PlanStatus.PLANNED;
-}
-
 export function mapProcurementPlan(item: G2BProcurementPlan, defaultBidType: BidType) {
-  const planDate =
-    parseG2BDate(item.bidNtceDt) ??
-    parseG2BDate(item.bidNtceYmd) ??
-    parseG2BDate(item.rgstDt) ??
-    new Date();
+  const planYear = parseInt(item.orderYear) || new Date().getFullYear();
+  const planMonth = item.orderMnth ? parseInt(item.orderMnth) : null;
 
   return {
-    planNo: item.prdctnPlnNo,
-    title: item.prdctnPlnNm?.trim() || "(제목없음)",
-    orgName: item.ntceInsttNm?.trim() || "",
+    planNo: item.orderPlanUntyNo,
+    title: item.bizNm?.trim() || "(제목없음)",
+    orgName: item.orderInsttNm?.trim() || item.deptNm?.trim() || "",
     bidType: defaultBidType,
-    category: item.indstrytyCdNm?.trim() || item.prdlnNm?.trim() || "",
-    region: item.dtldBidPlcNm?.trim() || item.dminsttNm?.trim() || "",
-    budget: parseBigInt(item.presmptPrce),
-    planYear: planDate.getFullYear(),
-    planQuarter: Math.ceil((planDate.getMonth() + 1) / 3),
-    planMonth: planDate.getMonth() + 1,
-    description: item.rlDminsttNm ? `실수요기관: ${item.rlDminsttNm}` : null,
-    status: mapPlanStatus(item.plnSttusNm),
+    category: item.prdctClsfcNoNm?.trim() || "",
+    region: item.cnstwkRgnNm?.trim() || "",
+    budget: parseBigInt(item.sumOrderAmt),
+    planYear,
+    planQuarter: planMonth ? Math.ceil(planMonth / 3) : null,
+    planMonth,
+    description: item.cntrctMthdNm ? `계약방법: ${item.cntrctMthdNm}` : null,
+    status: PlanStatus.PLANNED,
   };
 }
 
 // ─── Contract 매핑 ───────────────────────────────────────────
 
+// corpList 원문 예: "[1^주계약업체^단독^삼일회계법인^윤훈수^대한민국^100^삼일회계법인^^1068119621]"
+function parseFirstCorp(raw: string | undefined): { name: string | null; bizNo: string | null } {
+  if (!raw) return { name: null, bizNo: null };
+  const match = raw.match(/\[([^\]]*)\]/);
+  const fields = (match?.[1] ?? raw).split("^");
+  return { name: fields[3]?.trim() || null, bizNo: fields[9]?.trim() || null };
+}
+
 export function mapContract(item: G2BContract, defaultBidType: BidType) {
+  const corp = parseFirstCorp(item.corpList);
+
   return {
-    contractNo: item.cntrctNo,
+    contractNo: item.untyCntrctNo,
     title: item.cntrctNm?.trim() || "(제목없음)",
-    orgName: (item.ntceInsttNm ?? item.dminsttNm)?.trim() || "",
-    company: item.cmpnyNm?.trim() || "미정",
-    bizNo: item.bizno?.trim() || null,
+    orgName: item.cntrctInsttNm?.trim() || "",
+    company: corp.name || "미정",
+    bizNo: corp.bizNo,
     bidType: mapBidType(undefined, defaultBidType),
-    contractMethod: mapContractMethod(item.cntrctMthdNm),
-    contractAmount: parseBigInt(item.cntrctAmt),
-    contractDate: parseG2BDate(item.cntrctDt) ?? null,
-    startDate: parseG2BDate(item.cntrctPerdBgnDt) ?? null,
-    endDate: parseG2BDate(item.cntrctPerdEndDt) ?? null,
-    category: item.indstrytyCdNm?.trim() || "",
-    region: item.dtldBidPlcNm?.trim() || "",
-    noticeNo: item.bidNtceNo?.trim() || null,
-    naraNo: item.ntceInsttCd?.trim() || null,
+    contractMethod: mapContractMethod(item.cntrctCnclsMthdNm),
+    contractAmount: parseBigInt(item.totCntrctAmt),
+    contractDate: parseG2BDate(item.cntrctDate) ?? parseG2BDate(item.cntrctCnclsDate) ?? null,
+    startDate: null,
+    endDate: null,
+    category: item.pubPrcrmntClsfcNm?.trim() || "",
+    region: "",
+    noticeNo: item.ntceNo?.trim() || null,
+    naraNo: item.cntrctInsttCd?.trim() || null,
   };
 }
 
 // ─── ProcurementRequest 매핑 ─────────────────────────────────
 
 export function mapProcurementReq(item: G2BProcurementReq, defaultBidType: BidType) {
-  const reqDate = parseG2BDate(item.prcrmntReqDt) ?? new Date();
+  const reqDate = parseG2BDate(item.inptDt) ?? parseG2BDate(item.rcptDt) ?? new Date();
   return {
     reqNo: item.prcrmntReqNo,
     title: item.prcrmntReqNm?.trim() || "(제목없음)",
-    orgName: (item.dminsttNm ?? item.ntceInsttNm)?.trim() || "",
-    bidType: mapBidType(item.indstrytyCdNm, defaultBidType),
-    category: (item.prdctClsfcNoNm ?? item.indstrytyCdNm)?.trim() || "",
-    region: item.dtldBidPlcNm?.trim() || "",
-    budget: parseBigInt(item.prsmptAmt),
+    orgName: item.orderInsttNm?.trim() || "",
+    bidType: defaultBidType,
+    category: item.rprsntPrdctClsfcNoNm?.trim() || "",
+    region: item.rprsntDlvrPlce?.trim() || "",
+    budget: parseBigInt(item.bdgtAmt) ?? parseBigInt(item.rprsntAmt),
     reqDate,
-    dueDate: parseG2BDate(item.dlvrDueDt) ?? null,
-    status: item.reqSttusNm?.trim() || "REQUESTED",
-    description: item.spcfctnDscrtn?.trim() || null,
+    dueDate: parseG2BDate(item.rprsntDedtDate) ?? null,
+    status: "REQUESTED",
+    description: null,
   };
 }
 
@@ -207,23 +207,23 @@ export function mapIntgBidInfo(item: G2BIntgBidInfo) {
 // ─── PreSpec 매핑 ────────────────────────────────────────────
 
 export function mapPreSpec(item: G2BPreSpec, defaultBidType: BidType) {
-  const startDate = parseG2BDate(item.rgstDt) ?? new Date();
-  const endDate = parseG2BDate(item.opninRcvDdlnDt) ?? new Date(Date.now() + 14 * 86400_000);
+  const startDate = parseG2BDate(item.rgstDt) ?? parseG2BDate(item.rcptDt) ?? new Date();
+  const endDate = parseG2BDate(item.opninRgstClseDt) ?? new Date(Date.now() + 14 * 86400_000);
 
   const now = new Date();
   const status: SpecStatus = endDate < now ? SpecStatus.CLOSED : SpecStatus.OPEN;
 
   return {
-    specNo: item.bfSpecRgsno,
-    title: item.bfSpecNm?.trim() || "(제목없음)",
-    orgName: item.ntceInsttNm?.trim() || "",
+    specNo: item.bfSpecRgstNo,
+    title: item.prdctClsfcNoNm?.trim() || "(제목없음)",
+    orgName: item.orderInsttNm?.trim() || item.rlDminsttNm?.trim() || "",
     bidType: defaultBidType,
-    category: item.indstrytyCdNm?.trim() || "",
-    budget: parseBigInt(item.presmptPrce),
+    category: item.prdctClsfcNoNm?.trim() || "",
+    budget: parseBigInt(item.asignBdgtAmt),
     startDate,
     endDate,
-    content: item.spcfctnDscrtn?.trim() || null,
-    fileUrl: item.atchFileUrl?.trim() || null,
+    content: item.ofclNm ? `담당자: ${item.ofclNm}${item.ofclTelNo ? ` (${item.ofclTelNo})` : ""}` : null,
+    fileUrl: item.specDocFileUrl1?.trim() || null,
     status,
   };
 }

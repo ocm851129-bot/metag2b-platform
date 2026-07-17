@@ -1,8 +1,16 @@
 import axios, { AxiosInstance } from "axios";
 import { G2BResponse } from "./types";
 
-// 차세대 나라장터 API: /BidPublicInfoService 없는 단순 경로
-const G2B_BASE = "https://apis.data.go.kr/1230000";
+// 나라장터 OpenAPI 서비스별 베이스 경로 (data.go.kr 활용신청 상세정보의 End Point 기준)
+const G2B_ROOT = "https://apis.data.go.kr/1230000";
+export const G2B_SERVICE = {
+  BID_NOTICE: "ad/BidPublicInfoService",
+  BID_RESULT: "as/ScsbidInfoService",
+  PLAN: "ao/OrderPlanSttusService",
+  PRE_SPEC: "ao/HrcspSsstndrdInfoService",
+  CONTRACT: "ao/CntrctInfoService",
+  PROCUREMENT_REQ: "ao/PrcrmntReqInfoService",
+} as const;
 const DEFAULT_ROWS = 100;
 const REQUEST_DELAY_MS = 300;
 
@@ -43,12 +51,12 @@ function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-function createG2BClient(): AxiosInstance {
+function createG2BClient(basePath: string): AxiosInstance {
   const apiKey = process.env.G2B_API_KEY;
   if (!apiKey) throw new Error("G2B_API_KEY 환경변수가 설정되지 않았습니다.");
 
   return axios.create({
-    baseURL: G2B_BASE,
+    baseURL: `${G2B_ROOT}/${basePath}`,
     timeout: 30_000,
     params: {
       serviceKey: decodeURIComponent(apiKey),
@@ -61,18 +69,20 @@ function createG2BClient(): AxiosInstance {
 // 단일 페이지 요청
 async function fetchPage<T>(
   client: AxiosInstance,
-  endpoint: string,
+  operation: string,
   params: Record<string, string | number>,
   pageNo: number
 ): Promise<{ items: T[]; totalCount: number }> {
-  const res = await client.get<G2BResponse<T>>(endpoint, {
+  const res = await client.get<G2BResponse<T>>(`/${operation.replace(/^\/+/, "")}`, {
     params: { ...params, pageNo, numOfRows: DEFAULT_ROWS },
   });
 
   const body = res.data?.response?.body;
-  if (!body || body.items === "") return { items: [], totalCount: 0 };
+  if (!body || body.items === "" || body.items == null) return { items: [], totalCount: 0 };
 
-  const raw = (body.items as { item: T | T[] })?.item;
+  // 일부 나라장터 서비스는 items를 { item: T | T[] }로 감싸지 않고 배열을 그대로 반환한다.
+  const rawItems = body.items;
+  const raw = Array.isArray(rawItems) ? rawItems : (rawItems as { item?: T | T[] })?.item;
   if (!raw) return { items: [], totalCount: 0 };
 
   const items = Array.isArray(raw) ? raw : [raw];
@@ -81,15 +91,16 @@ async function fetchPage<T>(
 
 // 전체 페이지 순회 + 수집
 export async function fetchAllPages<T>(
-  endpoint: string,
+  basePath: string,
+  operation: string,
   params: Record<string, string | number> = {},
   maxPages = 20
 ): Promise<T[]> {
-  const client = createG2BClient();
+  const client = createG2BClient(basePath);
   const all: T[] = [];
 
   for (let page = 1; page <= maxPages; page++) {
-    const { items, totalCount } = await fetchPage<T>(client, endpoint, params, page);
+    const { items, totalCount } = await fetchPage<T>(client, operation, params, page);
 
     if (items.length === 0) break;
     all.push(...items);
@@ -101,12 +112,22 @@ export async function fetchAllPages<T>(
   return all;
 }
 
-// 날짜 범위 파라미터 생성
+// 날짜시각 범위 파라미터 생성 (등록일시 기준, YYYYMMDDHHMM)
 export function buildDateParams(startDate: Date, endDate: Date): Record<string, string> {
   return {
     inqryDiv: "1",
     inqryBgnDt: toG2BDate(startDate),
     inqryEndDt: toG2BDate(endDate),
+  };
+}
+
+// 발주년월 범위 파라미터 생성 (발주계획현황서비스 전용, YYYYMM)
+export function buildYmParams(startDate: Date, endDate: Date): Record<string, string> {
+  const toYm = (d: Date) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}`;
+  return {
+    inqryDiv: "1",
+    inqryBgnYm: toYm(startDate),
+    inqryEndYm: toYm(endDate),
   };
 }
 
