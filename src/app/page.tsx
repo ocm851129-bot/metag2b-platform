@@ -58,13 +58,13 @@ export default async function HomePage() {
           <p className="text-lg text-blue-100 mb-8">
             모든 과거 입찰 데이터부터 {totalCompanies.toLocaleString()}개 기업 데이터까지 <strong>무료</strong>로!
           </p>
-          <form action="/search/bid" method="get" className="flex gap-2 max-w-2xl mx-auto">
+          <form action="/search" method="get" className="flex gap-2 max-w-2xl mx-auto">
             <div className="relative flex-1">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
               <input
                 name="q"
                 type="text"
-                placeholder="공고명, 발주기관, 공고번호로 검색..."
+                placeholder="공고명, 기업명, 발주기관 등 통합검색..."
                 className="w-full h-14 pl-12 pr-4 rounded-xl text-gray-900 text-base focus:outline-none focus:ring-2 focus:ring-yellow-300"
               />
             </div>
@@ -79,7 +79,7 @@ export default async function HomePage() {
             {["공사", "용역", "물품", "IT서비스", "연구개발"].map((kw) => (
               <Link
                 key={kw}
-                href={`/search/bid?q=${kw}`}
+                href={`/search?q=${kw}`}
                 className="bg-white/20 hover:bg-white/30 rounded-full px-4 py-1.5 transition-colors"
               >
                 #{kw}
@@ -121,7 +121,7 @@ export default async function HomePage() {
               { icon: ClipboardList, label: "사전규격", desc: "규격 의견 수렴", href: "/search/pre-spec", color: "bg-orange-50 text-orange-600" },
               { icon: Building2, label: "기업정보", desc: "43만 기업 검색", href: "/search/company", color: "bg-pink-50 text-pink-600" },
               { icon: Bell, label: "알림설정", desc: "맞춤 공고 알림", href: "/my/alerts", color: "bg-yellow-50 text-yellow-600" },
-              { icon: Search, label: "통합검색", desc: "한번에 모두 검색", href: "/search/bid", color: "bg-indigo-50 text-indigo-600" },
+              { icon: Search, label: "통합검색", desc: "한번에 모두 검색", href: "/search", color: "bg-indigo-50 text-indigo-600" },
               { icon: TrendingUp, label: "시장분석", desc: "입찰 트렌드", href: "/search/result", color: "bg-teal-50 text-teal-600" },
             ].map((s) => (
               <Link key={s.label} href={s.href}>
