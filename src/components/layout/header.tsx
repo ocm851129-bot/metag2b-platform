@@ -61,6 +61,7 @@ const navItems = [
 interface HeaderUser {
   name?: string | null;
   email?: string | null;
+  role?: string | null;
 }
 
 export function Header({ user }: { user: HeaderUser | null }) {
@@ -195,11 +196,13 @@ export function Header({ user }: { user: HeaderUser | null }) {
                 </Link>
               </>
             )}
-            <Link href="/admin/sync" className="hidden sm:block" title="동기화 관리">
-              <Button variant="ghost" size="icon">
-                <Settings className="h-5 w-5 text-gray-500" />
-              </Button>
-            </Link>
+            {user?.role === "ADMIN" && (
+              <Link href="/admin" className="hidden sm:block" title="관리자">
+                <Button variant="ghost" size="icon">
+                  <Settings className="h-5 w-5 text-gray-500" />
+                </Button>
+              </Link>
+            )}
             <Button
               variant="ghost"
               size="icon"

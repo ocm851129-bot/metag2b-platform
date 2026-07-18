@@ -7,9 +7,6 @@ export async function GET() {
     return NextResponse.json({ apiKeySet: false, apiKeyValid: false, error: "G2B_API_KEY 미설정" });
   }
 
-  // 64자 hex 키 = 차세대 나라장터 계정키 (SSO 필요, 서버-to-서버 불가)
-  const isG2BAccountKey = /^[0-9a-f]{64}$/i.test(apiKey.trim());
-
   try {
     const now = new Date();
     const end = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}2359`;
@@ -18,7 +15,7 @@ export async function GET() {
     const start = `${past.getFullYear()}${String(past.getMonth() + 1).padStart(2, "0")}${String(past.getDate()).padStart(2, "0")}0000`;
 
     const res = await axios.get(
-      "https://apis.data.go.kr/1230000/getBidPblancListInfoCnstwk",
+      "https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoCnstwk",
       {
         params: {
           serviceKey: decodeURIComponent(apiKey),
@@ -42,9 +39,7 @@ export async function GET() {
     const resultMsg = res.data?.response?.header?.resultMsg;
 
     let error = "API 키가 유효하지 않습니다";
-    if (isG2BAccountKey) {
-      error = "차세대 나라장터 계정키는 서버 API 호출 불가 (SSO 로그인 필요). data.go.kr 포털에서 공공데이터 서비스키를 별도 발급받아야 합니다.";
-    } else if (resultCode === "30") {
+    if (resultCode === "30") {
       error = "SERVICE KEY IS NOT REGISTERED (키 미등록)";
     } else if (resultCode === "31") {
       error = "DEADLINE HAS EXPIRED (키 만료)";
@@ -56,7 +51,7 @@ export async function GET() {
       error = resultMsg;
     }
 
-    return NextResponse.json({ apiKeySet: true, apiKeyValid: false, error, httpStatus: res.status, resultCode, isG2BAccountKey });
+    return NextResponse.json({ apiKeySet: true, apiKeyValid: false, error, httpStatus: res.status, resultCode });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     return NextResponse.json({ apiKeySet: true, apiKeyValid: false, error: `연결 오류: ${msg}` });

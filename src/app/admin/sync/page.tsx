@@ -179,17 +179,15 @@ export default function SyncAdminPage() {
                 )}
                 {(apiKeyValid === false) && (
                   <div className="mt-2 p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800 space-y-2">
-                    <p className="font-semibold">⚠️ 공공데이터포털 서비스키 발급 필요</p>
-                    <p>차세대 나라장터(www.g2b.go.kr) 계정키는 서버-to-서버 API 호출이 불가합니다.<br/>
-                    <strong>data.go.kr 공공데이터포털</strong>에서 별도 서비스키를 발급받아야 합니다.</p>
+                    <p className="font-semibold">⚠️ data.go.kr 서비스키 확인 필요</p>
+                    <p>아래 오류 메시지를 참고해 <strong>data.go.kr 공공데이터포털</strong>에서 해당 서비스
+                    (나라장터 입찰공고정보서비스 등)의 활용신청이 승인 상태인지, 서비스키가 만료되지
+                    않았는지 확인하세요.</p>
                     <ol className="list-decimal list-inside space-y-0.5">
-                      <li><a href="https://www.data.go.kr" target="_blank" rel="noopener noreferrer" className="underline text-blue-600">data.go.kr</a> 회원가입/로그인</li>
-                      <li>검색창에 <span className="font-mono bg-amber-100 px-1">나라장터 입찰공고정보서비스</span> 검색</li>
-                      <li>활용신청 → 승인 후 <span className="font-mono bg-amber-100 px-1">일반 인증키 (Decoding)</span> 복사</li>
-                      <li><span className="font-mono bg-amber-100 px-1">.env</span>의 <span className="font-mono bg-amber-100 px-1">G2B_API_KEY</span>를 발급키로 교체</li>
-                      <li>서버 재시작 후 동기화 실행</li>
+                      <li><a href="https://www.data.go.kr" target="_blank" rel="noopener noreferrer" className="underline text-blue-600">data.go.kr</a> 마이페이지 → 활용신청 현황에서 승인 상태 확인</li>
+                      <li>일반 인증키(Decoding)를 <span className="font-mono bg-amber-100 px-1">.env</span>의 <span className="font-mono bg-amber-100 px-1">G2B_API_KEY</span>에 설정</li>
+                      <li>서버 재시작 후 다시 확인</li>
                     </ol>
-                    <p className="text-gray-500">※ data.go.kr 키 형식: 88자 이상 Base64 문자열 (영문 대소문자+숫자+/+=)</p>
                   </div>
                 )}
               </div>
