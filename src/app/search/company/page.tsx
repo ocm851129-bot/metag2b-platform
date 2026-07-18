@@ -30,7 +30,7 @@ export default async function CompanyPage({
       select: {
         id: true, bizNo: true, name: true, ceoName: true,
         region: true, industry: true, companySize: true,
-        employeeCount: true, annualRevenue: true, establishDate: true, viewCount: true,
+        employeeCount: true, annualRevenue: true, establishDate: true, viewCount: true, bizStatus: true,
       },
     }).catch(() => []),
     prisma.company.count({ where }).catch(() => 0),

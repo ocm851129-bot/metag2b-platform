@@ -13,7 +13,7 @@ interface CompanyItem {
   id: string; bizNo: string; name: string; ceoName: string | null;
   region: string | null; industry: string | null; companySize: string | null;
   employeeCount: number | null; annualRevenue: string | null;
-  establishDate: string | null; viewCount: number;
+  establishDate: string | null; viewCount: number; bizStatus: string | null;
 }
 
 interface Props {
@@ -122,7 +122,14 @@ export function CompanyClient({ initialItems, initialTotal, initialQuery = "" }:
                         <h3 className="font-semibold text-gray-900 truncate">{c.name}</h3>
                         <p className="text-xs text-gray-500">{c.ceoName ? `대표 ${c.ceoName}` : ""}{c.region ? ` · ${c.region}` : ""}</p>
                       </div>
-                      {c.companySize && <Badge variant="outline">{COMPANY_SIZE_LABELS[c.companySize]}</Badge>}
+                      <div className="flex flex-col items-end gap-1 shrink-0">
+                        {c.companySize && <Badge variant="outline">{COMPANY_SIZE_LABELS[c.companySize]}</Badge>}
+                        {c.bizStatus && (c.bizStatus.includes("폐업") || c.bizStatus.includes("휴업")) && (
+                          <Badge className={c.bizStatus.includes("폐업") ? "bg-red-100 text-red-700 border-0" : "bg-amber-100 text-amber-700 border-0"}>
+                            {c.bizStatus}
+                          </Badge>
+                        )}
+                      </div>
                     </div>
                     <div className="space-y-1 text-xs text-gray-500">
                       <div className="flex justify-between"><span>업종</span><span className="text-gray-700">{c.industry || "-"}</span></div>

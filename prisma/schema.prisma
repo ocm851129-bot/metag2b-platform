@@ -134,6 +134,8 @@ model BidResult {
   orgName        String
   bidType        BidType
   awardedCompany String
+  awardedBizNo   String?
+  awardedCeoName String?
   awardedAmount  BigInt?
   winRate        Float?
   bidCount       Int?
@@ -235,6 +237,8 @@ model Company {
   email          String?
   description    String?      @db.Text
   isActive       Boolean      @default(true)
+  bizStatus      String?
+  bizStatusCheckedAt DateTime?
   viewCount      Int          @default(0)
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt

@@ -91,6 +91,8 @@ export function mapBidResult(item: G2BBidResult, defaultBidType: BidType) {
     orgName: item.dminsttNm?.trim() || "",
     bidType: mapBidType(undefined, defaultBidType),
     awardedCompany: item.bidwinnrNm?.trim() || "미정",
+    awardedBizNo: item.bidwinnrBizno?.trim().replace(/-/g, "") || null,
+    awardedCeoName: item.bidwinnrCeoNm?.trim() || null,
     awardedAmount: parseBigInt(item.sucsfbidAmt),
     winRate: item.sucsfbidRate ? parseFloat(item.sucsfbidRate) : null,
     bidCount: item.prtcptCnum ? parseInt(item.prtcptCnum) : null,

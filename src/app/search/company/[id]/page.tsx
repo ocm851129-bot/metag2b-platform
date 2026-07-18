@@ -64,6 +64,21 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
               <div className="flex items-center gap-2 mb-1">
                 <h1 className="text-2xl font-bold text-gray-900">{company.name}</h1>
                 {company.companySize && <Badge>{COMPANY_SIZE_LABELS[company.companySize]}</Badge>}
+                {company.bizStatus && (
+                  <Badge
+                    className={
+                      company.bizStatus.includes("폐업")
+                        ? "bg-red-100 text-red-700 border-0"
+                        : company.bizStatus.includes("휴업")
+                        ? "bg-amber-100 text-amber-700 border-0"
+                        : company.bizStatus === "조회안됨"
+                        ? "bg-gray-100 text-gray-500 border-0"
+                        : "bg-green-100 text-green-700 border-0"
+                    }
+                  >
+                    {company.bizStatus}
+                  </Badge>
+                )}
               </div>
               {company.ceoName && <p className="text-gray-500 text-sm mb-2">대표이사: {company.ceoName}</p>}
               <div className="flex items-center gap-1 text-xs text-gray-400">

@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import {
   RefreshCw, Database, CheckCircle2, XCircle, Clock, AlertCircle,
   Play, FileText, Award, CalendarClock, ClipboardList, Link2,
-  ScrollText, Truck, GitMerge, BellRing, Mail,
+  ScrollText, Truck, GitMerge, BellRing, Mail, Building2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -32,6 +32,13 @@ interface AlertMatchResult {
   alertsChecked: number;
   matchesCreated: number;
   emailsSent: number;
+}
+
+interface CompanySyncResult {
+  ok: boolean;
+  fromBidData: { companiesCreated: number; companiesUpdated: number; bidHistoryCreated: number };
+  bizStatus: { checked: number; updated: number; errors: number; skipped?: string };
+  error?: string;
 }
 
 interface G2BLinkResult {
@@ -79,6 +86,7 @@ export default function SyncAdminPage() {
   const [running, setRunning] = useState<string | null>(null);
   const [lastResult, setLastResult] = useState<SyncResult[] | null>(null);
   const [alertResult, setAlertResult] = useState<AlertMatchResult | null>(null);
+  const [companyResult, setCompanyResult] = useState<CompanySyncResult | null>(null);
   const [g2bLinkResult, setG2bLinkResult] = useState<G2BLinkResult | null>(null);
   const [daysBack, setDaysBack] = useState(3);
   const [secret, setSecret] = useState(SYNC_SECRET);
@@ -119,6 +127,24 @@ export default function SyncAdminPage() {
       await loadLogs();
     } catch {
       alert("동기화 요청 실패");
+    } finally {
+      setRunning(null);
+    }
+  };
+
+  const runCompanySync = async () => {
+    setRunning("companies");
+    setCompanyResult(null);
+    try {
+      const res = await fetch("/api/companies/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-sync-secret": secret },
+      });
+      const data = await res.json();
+      if (data.ok) setCompanyResult(data);
+      else alert(data.error || "기업정보 연동 실패");
+    } catch {
+      alert("기업정보 연동 요청 실패");
     } finally {
       setRunning(null);
     }
@@ -302,6 +328,58 @@ export default function SyncAdminPage() {
             </CardContent>
           </Card>
         )}
+
+        {/* 기업정보 연동 */}
+        <Card>
+          <CardContent className="p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-semibold text-gray-800 flex items-center gap-2">
+                <Building2 className="h-4 w-4 text-pink-600" />
+                기업정보 연동
+              </h2>
+              <button
+                onClick={runCompanySync}
+                disabled={!!running}
+                className="flex items-center gap-2 px-4 py-2 rounded-lg text-white bg-pink-600 hover:bg-pink-700 disabled:opacity-40 text-sm font-medium transition-colors"
+              >
+                {running === "companies" ? (
+                  <RefreshCw className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Building2 className="h-4 w-4" />
+                )}
+                지금 연동 실행
+              </button>
+            </div>
+            <p className="text-xs text-gray-500">
+              이미 동기화된 낙찰결과·계약정보에 포함된 실제 사업자번호로 기업 목록과 낙찰 이력을 채우고,
+              국세청 사업자등록 상태조회 API(<span className="font-mono bg-gray-100 px-1">NTS_BIZ_STATUS_API_KEY</span>,
+              G2B와 별도 발급 필요)로 영업/휴업/폐업 상태를 보강합니다.
+            </p>
+            {companyResult && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="bg-gray-50 rounded-lg p-3">
+                  <p className="text-xs text-gray-500 mb-1">신규 기업</p>
+                  <p className="text-lg font-semibold text-blue-600">{companyResult.fromBidData.companiesCreated}</p>
+                </div>
+                <div className="bg-gray-50 rounded-lg p-3">
+                  <p className="text-xs text-gray-500 mb-1">갱신 기업</p>
+                  <p className="text-lg font-semibold text-gray-900">{companyResult.fromBidData.companiesUpdated}</p>
+                </div>
+                <div className="bg-gray-50 rounded-lg p-3">
+                  <p className="text-xs text-gray-500 mb-1">신규 낙찰이력</p>
+                  <p className="text-lg font-semibold text-purple-600">{companyResult.fromBidData.bidHistoryCreated}</p>
+                </div>
+                <div className="bg-gray-50 rounded-lg p-3">
+                  <p className="text-xs text-gray-500 mb-1">사업자상태 갱신</p>
+                  <p className="text-lg font-semibold text-green-600">{companyResult.bizStatus.updated}</p>
+                  {companyResult.bizStatus.skipped && (
+                    <p className="text-[11px] text-amber-600 mt-0.5">{companyResult.bizStatus.skipped}</p>
+                  )}
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* 알림 매칭 & 이메일 발송 */}
         <Card>

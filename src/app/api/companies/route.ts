@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
       select: {
         id: true, bizNo: true, name: true, ceoName: true, region: true,
         industry: true, companySize: true, employeeCount: true,
-        annualRevenue: true, establishDate: true, viewCount: true,
+        annualRevenue: true, establishDate: true, viewCount: true, bizStatus: true,
       },
     }),
   ]);
