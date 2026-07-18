@@ -47,3 +47,4 @@ check.cjs
 check.mjs
 dev.log
 /screenshots
+scripts/sync-cron.log
