@@ -18,6 +18,7 @@ const navItems = [
       { label: "물품", href: "/search/bid?type=GOODS" },
       { label: "외자", href: "/search/bid?type=FOREIGN" },
       { label: "연구개발", href: "/search/bid?type=RESEARCH" },
+      { label: "유찰·무응찰 모아보기", href: "/search/bid/failed" },
     ],
   },
   {
@@ -46,6 +47,13 @@ const navItems = [
     href: "/search/company",
     children: [
       { label: "기업검색", href: "/search/company" },
+    ],
+  },
+  {
+    label: "통계",
+    href: "/stats",
+    children: [
+      { label: "낙찰 통계 대시보드", href: "/stats" },
     ],
   },
   {

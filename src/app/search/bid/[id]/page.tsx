@@ -2,23 +2,31 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Building2, Calendar, MapPin, DollarSign, FileText, Phone, Eye } from "lucide-react";
+import { ArrowLeft, Building2, Calendar, MapPin, DollarSign, FileText, Phone, Eye, Calculator } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BookmarkButton } from "@/components/bookmark-button";
 import { prisma } from "@/lib/prisma";
 import { formatAmount, formatAmountFull, formatDate, formatDateTime, BID_TYPE_LABELS, BID_STATUS_LABELS, BID_STATUS_COLORS, CONTRACT_METHOD_LABELS } from "@/lib/utils";
+import { estimateBidPrice } from "@/lib/bid-price-estimate";
 
 export default async function BidDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const bid = await prisma.bidNotice.findUnique({
-    where: { id },
-    include: { bidResults: { take: 1, orderBy: { awardedDate: "desc" } } },
-  });
+  const bid = await prisma.bidNotice.findUnique({ where: { id } });
 
   if (!bid) notFound();
 
   await prisma.bidNotice.update({ where: { id }, data: { viewCount: { increment: 1 } } });
+
+  // BidResult는 noticeNo로만 이어져 있고 bidNoticeId FK는 채워지지 않으므로 noticeNo로 직접 조회
+  const bidResults = await prisma.bidResult.findMany({
+    where: { noticeNo: bid.noticeNo },
+    orderBy: { awardedDate: "desc" },
+    take: 5,
+  });
+
+  const basePrice = bid.estimatedPrice ?? bid.budget;
+  const priceEstimate = basePrice ? await estimateBidPrice(bid.bidType, bid.orgName, basePrice) : null;
 
   return (
     <div className="min-h-screen bg-gray-50 py-6 px-4">
@@ -162,11 +170,68 @@ export default async function BidDetailPage({ params }: { params: Promise<{ id: 
               </CardContent>
             </Card>
 
-            {bid.bidResults.length > 0 && (
+            {priceEstimate && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <Calculator className="h-4 w-4 text-blue-600" /> 투찰가 모의산출
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="text-sm space-y-3">
+                  <p className="text-xs text-gray-500">
+                    {priceEstimate.scope === "org"
+                      ? `이 발주기관의 ${BID_TYPE_LABELS[bid.bidType]} 낙찰 이력`
+                      : `전체 ${BID_TYPE_LABELS[bid.bidType]} 낙찰 이력`}{" "}
+                    {priceEstimate.sampleSize}건 기준 낙찰률 통계입니다.
+                  </p>
+                  {priceEstimate.suggestedMin != null && priceEstimate.suggestedMax != null && (
+                    <div className="p-3 bg-blue-50 rounded-lg">
+                      <div className="text-xs text-blue-600 mb-1">추천 투찰가 구간 (낙찰률 25~75백분위)</div>
+                      <div className="text-sm font-bold text-blue-700">
+                        {formatAmount(BigInt(priceEstimate.suggestedMin))} ~ {formatAmount(BigInt(priceEstimate.suggestedMax))}
+                      </div>
+                      <div className="text-xs text-blue-500 mt-0.5">
+                        낙찰률 {priceEstimate.p25.toFixed(1)}% ~ {priceEstimate.p75.toFixed(1)}%
+                      </div>
+                    </div>
+                  )}
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div>
+                      <div className="text-xs text-gray-400">평균</div>
+                      <div className="font-semibold text-gray-900">{priceEstimate.avg.toFixed(1)}%</div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-gray-400">중앙값</div>
+                      <div className="font-semibold text-gray-900">{priceEstimate.median.toFixed(1)}%</div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-gray-400">범위</div>
+                      <div className="font-semibold text-gray-900">{priceEstimate.min.toFixed(1)}~{priceEstimate.max.toFixed(1)}%</div>
+                    </div>
+                  </div>
+                  <details className="text-xs">
+                    <summary className="text-gray-500 cursor-pointer hover:text-gray-700">최근 유사 낙찰 사례 보기</summary>
+                    <div className="mt-2 space-y-1.5">
+                      {priceEstimate.recentSamples.map((s, i) => (
+                        <div key={i} className="p-2 bg-gray-50 rounded text-gray-600">
+                          <div className="line-clamp-1 text-gray-800">{s.title}</div>
+                          <div>{s.awardedCompany} · {s.winRate.toFixed(1)}% · {formatDate(s.awardedDate)}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                  <p className="text-[11px] text-gray-400">
+                    ※ 과거 낙찰 데이터 기반 참고 정보이며 실제 낙찰하한율과 다를 수 있습니다.
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+
+            {bidResults.length > 0 && (
               <Card>
                 <CardHeader><CardTitle className="text-base">낙찰 결과</CardTitle></CardHeader>
                 <CardContent className="text-sm space-y-2">
-                  {bid.bidResults.map((r) => (
+                  {bidResults.map((r) => (
                     <div key={r.id} className="p-3 bg-green-50 rounded-lg">
                       <div className="font-medium text-green-800">{r.awardedCompany}</div>
                       <div className="text-xs text-green-600 mt-1">
