@@ -6,6 +6,7 @@ import {
   syncContracts, syncProcurementReqs, syncIntgBidInfo,
 } from "@/lib/g2b/sync";
 import { fetchG2BLink, mapG2BLinkItem } from "@/lib/g2b/g2b-link";
+import { runAlertMatching } from "@/lib/alerts/matcher";
 
 function checkSecret(req: NextRequest): boolean {
   const secret = req.headers.get("x-sync-secret") || req.nextUrl.searchParams.get("secret");
@@ -124,7 +125,11 @@ export async function POST(req: NextRequest) {
     }
 
     const total = results.reduce((s, r) => s + r.inserted + r.updated, 0);
-    return NextResponse.json({ ok: true, results, total });
+
+    const alertMatching =
+      type === "full" || type === "bids" ? await runAlertMatching() : undefined;
+
+    return NextResponse.json({ ok: true, results, total, alertMatching });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "동기화 실패" },

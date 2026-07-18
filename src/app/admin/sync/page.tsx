@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import {
   RefreshCw, Database, CheckCircle2, XCircle, Clock, AlertCircle,
   Play, FileText, Award, CalendarClock, ClipboardList, Link2,
-  ScrollText, Truck, GitMerge,
+  ScrollText, Truck, GitMerge, BellRing, Mail,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -26,6 +26,12 @@ interface SyncResult {
   updated: number;
   errors: number;
   durationMs: number;
+}
+
+interface AlertMatchResult {
+  alertsChecked: number;
+  matchesCreated: number;
+  emailsSent: number;
 }
 
 interface G2BLinkResult {
@@ -72,6 +78,7 @@ export default function SyncAdminPage() {
   const [logs, setLogs] = useState<SyncLog[]>([]);
   const [running, setRunning] = useState<string | null>(null);
   const [lastResult, setLastResult] = useState<SyncResult[] | null>(null);
+  const [alertResult, setAlertResult] = useState<AlertMatchResult | null>(null);
   const [g2bLinkResult, setG2bLinkResult] = useState<G2BLinkResult | null>(null);
   const [daysBack, setDaysBack] = useState(3);
   const [secret, setSecret] = useState(SYNC_SECRET);
@@ -98,6 +105,7 @@ export default function SyncAdminPage() {
   const runSync = async (type: string) => {
     setRunning(type);
     setLastResult(null);
+    setAlertResult(null);
     setG2bLinkResult(null);
     try {
       const res = await fetch("/api/sync", {
@@ -107,9 +115,28 @@ export default function SyncAdminPage() {
       });
       const data = await res.json();
       if (data.results) setLastResult(data.results);
+      if (data.alertMatching) setAlertResult(data.alertMatching);
       await loadLogs();
     } catch {
       alert("동기화 요청 실패");
+    } finally {
+      setRunning(null);
+    }
+  };
+
+  const runAlertMatch = async () => {
+    setRunning("alerts");
+    setAlertResult(null);
+    try {
+      const res = await fetch("/api/alerts/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-sync-secret": secret },
+      });
+      const data = await res.json();
+      if (data.ok) setAlertResult(data);
+      else alert(data.error || "알림 매칭 실패");
+    } catch {
+      alert("알림 매칭 요청 실패");
     } finally {
       setRunning(null);
     }
@@ -275,6 +302,51 @@ export default function SyncAdminPage() {
             </CardContent>
           </Card>
         )}
+
+        {/* 알림 매칭 & 이메일 발송 */}
+        <Card>
+          <CardContent className="p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-semibold text-gray-800 flex items-center gap-2">
+                <BellRing className="h-4 w-4 text-yellow-600" />
+                알림 매칭 &amp; 이메일 발송
+              </h2>
+              <button
+                onClick={runAlertMatch}
+                disabled={!!running}
+                className="flex items-center gap-2 px-4 py-2 rounded-lg text-white bg-yellow-600 hover:bg-yellow-700 disabled:opacity-40 text-sm font-medium transition-colors"
+              >
+                {running === "alerts" ? (
+                  <RefreshCw className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Mail className="h-4 w-4" />
+                )}
+                지금 매칭 실행
+              </button>
+            </div>
+            <p className="text-xs text-gray-500">
+              활성 알림설정 조건과 신규 공고를 매칭해 <span className="font-mono bg-gray-100 px-1">AlertMatch</span>를
+              생성하고, 이메일 알림(<span className="font-mono bg-gray-100 px-1">isEmailAlert</span>)이 켜진
+              사용자에게 메일을 보냅니다. 입찰공고 동기화 실행 시에도 자동으로 함께 실행됩니다.
+            </p>
+            {alertResult && (
+              <div className="grid grid-cols-3 gap-3">
+                <div className="bg-gray-50 rounded-lg p-3">
+                  <p className="text-xs text-gray-500 mb-1">확인한 알림설정</p>
+                  <p className="text-lg font-semibold text-gray-900">{alertResult.alertsChecked}</p>
+                </div>
+                <div className="bg-gray-50 rounded-lg p-3">
+                  <p className="text-xs text-gray-500 mb-1">신규 매칭</p>
+                  <p className="text-lg font-semibold text-blue-600">{alertResult.matchesCreated}</p>
+                </div>
+                <div className="bg-gray-50 rounded-lg p-3">
+                  <p className="text-xs text-gray-500 mb-1">발송된 이메일</p>
+                  <p className="text-lg font-semibold text-green-600">{alertResult.emailsSent}</p>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* G2B 데이터 링크 섹션 */}
         <Card>
