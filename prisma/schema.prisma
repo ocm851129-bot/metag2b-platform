@@ -19,6 +19,7 @@ model User {
   role          UserRole  @default(USER)
   phone         String?
   company       String?
+  companyId     String?   @unique
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -27,6 +28,7 @@ model User {
   alerts        Alert[]
   bookmarks     Bookmark[]
   searchHistory SearchHistory[]
+  myCompany     Company?  @relation(fields: [companyId], references: [id])
 }
 
 enum UserRole {
@@ -246,6 +248,7 @@ model Company {
   financials  CompanyFinancial[]
   bidHistory  CompanyBidHistory[]
   bookmarks   Bookmark[]
+  owner       User?
 }
 
 enum CompanySize {

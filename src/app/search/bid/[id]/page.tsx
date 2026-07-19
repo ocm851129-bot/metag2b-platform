@@ -6,6 +6,7 @@ import { ArrowLeft, Building2, Calendar, MapPin, DollarSign, FileText, Phone, Ey
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BookmarkButton } from "@/components/bookmark-button";
+import { AIBidBriefing } from "@/components/ai-bid-briefing";
 import { prisma } from "@/lib/prisma";
 import { formatAmount, formatAmountFull, formatDate, formatDateTime, BID_TYPE_LABELS, BID_STATUS_LABELS, BID_STATUS_COLORS, CONTRACT_METHOD_LABELS } from "@/lib/utils";
 import { estimateBidPrice } from "@/lib/bid-price-estimate";
@@ -141,6 +142,8 @@ export default async function BidDetailPage({ params }: { params: Promise<{ id: 
 
           {/* Sidebar */}
           <div className="space-y-4">
+            <AIBidBriefing bidNoticeId={bid.id} />
+
             <Card>
               <CardHeader><CardTitle className="text-base">입찰 정보</CardTitle></CardHeader>
               <CardContent className="space-y-3 text-sm">

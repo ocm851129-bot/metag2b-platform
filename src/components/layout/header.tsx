@@ -181,6 +181,9 @@ export function Header({ user }: { user: HeaderUser | null }) {
                     <Link href="/my/alerts" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
                       알림 설정
                     </Link>
+                    <Link href="/my/company" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                      내 회사
+                    </Link>
                     <button
                       onClick={handleLogout}
                       className="flex w-full items-center gap-1.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
@@ -244,6 +247,9 @@ export function Header({ user }: { user: HeaderUser | null }) {
                 <div className="flex gap-2">
                   <Link href="/my/dashboard" className="flex-1" onClick={() => setMobileOpen(false)}>
                     <Button variant="outline" className="w-full">대시보드</Button>
+                  </Link>
+                  <Link href="/my/company" className="flex-1" onClick={() => setMobileOpen(false)}>
+                    <Button variant="outline" className="w-full">내 회사</Button>
                   </Link>
                   <Button
                     variant="outline"
